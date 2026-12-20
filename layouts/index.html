@@ -1,0 +1,41 @@
+{{ define "main" }}
+<div class="console" id="console" aria-label="Термінал mercurieus">
+  <header class="status">
+    <h1 class="session-name">mercurieus@portfolio</h1>
+    <span class="status-path">pwd <b id="status-path">~</b></span>
+    <div class="status-settings">
+      <button type="button" id="theme-status" hidden aria-label="Змінити тему">theme <b>amber</b></button>
+      <button type="button" id="crt-status" hidden aria-pressed="true">crt <b>on</b></button>
+      <button type="button" id="sound-status" hidden aria-pressed="false">sound <b>off</b></button>
+      <a href="https://github.com/mercurieus">GitHub ↗</a>
+    </div>
+  </header>
+
+  <div class="console-scroll" id="console-scroll">
+    <div id="welcome">
+      <div class="boot" id="boot" aria-hidden="true" hidden></div>
+      <div id="welcome-content">
+      <p class="motd">Вебпроєкти, українські локалізації та Magento.</p>
+      <nav class="shell-links" aria-label="Швидкі команди">
+        <a href="{{ (site.GetPage "/about").RelPermalink }}" data-command="cat ~/about.md">cat about.md</a>
+        <a href="{{ (site.GetPage "/projects").RelPermalink }}" data-command="ls ~/projects">ls projects/</a>
+        <button type="button" data-command="help" hidden>help</button>
+      </nav>
+      </div>
+    </div>
+    <div id="output" class="transcript" role="log" aria-live="polite"></div>
+    <form id="terminal" class="shell" data-index="{{ (.OutputFormats.Get "JSON").RelPermalink }}" hidden>
+      <label for="command"><span class="shell-user">mercurieus@portfolio</span>:<span id="cwd">~</span>$ <span class="visually-hidden">Команда термінала</span></label>
+      <div class="command-line">
+        <div class="command-display" aria-hidden="true"><span id="typed-before"></span><span id="block-cursor"></span><span id="typed-after"></span><span id="ghost"></span></div>
+        <input id="command" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="go" aria-describedby="prompt-help">
+      </div>
+      <button type="submit" class="shell-enter" aria-label="Виконати команду">↵</button>
+    </form>
+  </div>
+
+  <footer id="prompt-help" class="console-footer" hidden>Tab / → доповнення <span>↑ ↓ історія</span> <span>Ctrl+L очистити</span></footer>
+  <div class="crt" aria-hidden="true"></div>
+</div>
+<script src="{{ "terminal.js" | relURL }}" defer></script>
+{{ end }}

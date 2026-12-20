@@ -1,0 +1,7 @@
+{{ define "main" }}
+<header class="top"><a class="wordmark" href="{{ site.Home.RelPermalink }}">‹ mercurieus</a></header>
+<section class="window screen document">
+  <h1>{{ .Title }}</h1>
+  <ul>{{ range .RegularPages.ByWeight }}<li><a href="{{ .RelPermalink }}">{{ .Title }}</a></li>{{ end }}</ul>
+</section>
+{{ end }}

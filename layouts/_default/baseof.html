@@ -1,0 +1,16 @@
+<!doctype html>
+<html lang="uk">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="theme-color" content="#17140e">
+  <meta name="description" content="{{ with .Summary }}{{ . | plainify }}{{ else }}Особисте портфоліо mercurieus{{ end }}">
+  <title>{{ if not .IsHome }}{{ .Title }} · {{ end }}{{ site.Title }}</title>
+  <link rel="stylesheet" href="{{ "terminal.css" | relURL }}">
+</head>
+<body>
+  <main class="site">
+    {{ block "main" . }}{{ end }}
+  </main>
+</body>
+</html>

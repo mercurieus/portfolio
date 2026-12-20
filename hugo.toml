@@ -1,0 +1,6 @@
+baseURL = 'http://localhost:1313/'
+languageCode = 'uk'
+title = 'mercurieus'
+
+[outputs]
+home = ['HTML', 'JSON']
