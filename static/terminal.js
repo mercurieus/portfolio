@@ -16,6 +16,7 @@ const toggles = ["on", "off"];
 const commands = {
   help: "Відкрити довідку",
   about: "Показати біо",
+  skills: "Показати технічні навички",
   projects: "Показати проєкти",
   whoami: "Показати ім’я користувача",
   pwd: "Показати поточний каталог",
@@ -245,6 +246,7 @@ function run(raw) {
     case "whoami": print("mercurieus"); break;
     case "pwd": print(cwdLabel.textContent); break;
     case "about": read("about.md"); break;
+    case "skills": read("skills.md"); break;
     case "projects": list("projects"); break;
     case "ls": list(resolve(arg)); break;
     case "cd": {
