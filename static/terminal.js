@@ -11,8 +11,11 @@ const ghost = document.querySelector("#ghost");
 const themeStatus = document.querySelector("#theme-status");
 const crtStatus = document.querySelector("#crt-status");
 const soundStatus = document.querySelector("#sound-status");
+const profileStatus = document.querySelector("#sound-profile");
 const themes = ["amber", "green", "cyan"];
 const toggles = ["on", "off"];
+const soundProfiles = ["crt", "tty"];
+const bellColumn = 72;
 const commands = {
   help: "Відкрити довідку",
   about: "Показати біо",
@@ -27,7 +30,7 @@ const commands = {
   clear: "Очистити екран",
   "theme [колір]": "amber, green, cyan",
   "crt [on|off]": "Перемкнути CRT",
-  "sound [on|off]": "Перемкнути звук клавіш",
+  "sound [on|off|tty|crt]": "Увімкнути звук або вибрати профіль",
 };
 const commandNames = Object.keys(commands).map(name => name.split(" ")[0]);
 const reducedMotion = matchMedia("(prefers-reduced-motion: reduce)");
@@ -46,6 +49,8 @@ let files = [];
 let theme = "amber";
 let crt = !reducedMotion.matches;
 let sound = false;
+let soundProfile = "crt";
+let ttyNoise;
 let audio;
 let finishOutput;
 
@@ -140,6 +145,7 @@ function updateStatus() {
   document.documentElement.dataset.theme = theme;
   consolePanel.dataset.crt = crt ? "on" : "off";
   themeStatus.querySelector("b").textContent = theme;
+  profileStatus.querySelector("b").textContent = soundProfile.toUpperCase();
   for (const [button, active] of [[crtStatus, crt], [soundStatus, sound]]) {
     button.querySelector("b").textContent = active ? "on" : "off";
     button.setAttribute("aria-pressed", String(active));
@@ -156,25 +162,57 @@ function unlockAudio() {
   }
 }
 
+function playVoice(source, start, duration, volume, destination = source) {
+  const envelope = audio.createGain();
+  envelope.gain.setValueAtTime(0.0001, start);
+  envelope.gain.linearRampToValueAtTime(volume, start + 0.002);
+  envelope.gain.exponentialRampToValueAtTime(0.0001, start + duration);
+  destination.connect(envelope).connect(audio.destination);
+  source.start(start);
+  source.stop(start + duration);
+}
+
 function clickSound(character, source, delay = 0) {
   if (!sound || audio?.state !== "running" || character === " ") return;
   const isReturn = character === "\n";
   const isKey = source === "key";
   const pitch = character.codePointAt(0) % 31;
-  const oscillator = audio.createOscillator();
-  const envelope = audio.createGain();
   const start = audio.currentTime + delay;
-  const duration = isReturn ? 0.05 : 0.015 + (pitch % 4) * 0.003;
+
+  if (soundProfile === "tty") {
+    if (!ttyNoise) {
+      ttyNoise = audio.createBuffer(1, Math.ceil(audio.sampleRate * 0.055), audio.sampleRate);
+      const samples = ttyNoise.getChannelData(0);
+      for (let index = 0; index < samples.length; index++) samples[index] = Math.random() * 2 - 1;
+    }
+    const impact = audio.createBufferSource();
+    impact.buffer = ttyNoise;
+    const resonance = audio.createBiquadFilter();
+    resonance.type = "bandpass";
+    resonance.frequency.value = isReturn ? 380 : 740 + pitch * 46;
+    resonance.Q.value = 0.85;
+    impact.connect(resonance);
+    const tail = isReturn ? 0.047 : 0.014 + (pitch % 4) * 0.003;
+    playVoice(impact, start, tail, isKey ? 0.055 : 0.038, resonance);
+    return;
+  }
+
+  const oscillator = audio.createOscillator();
+  const duration = isReturn ? 0.025 : 0.009 + (pitch % 4) * 0.002;
   oscillator.type = isKey ? "square" : "triangle";
-  const frequency = isReturn ? 160 : (isKey ? 1250 : 460) + pitch * (isKey ? 29 : 19);
+  const frequency = isReturn ? 310 : (isKey ? 1450 : 690) + pitch * (isKey ? 25 : 18);
   oscillator.frequency.setValueAtTime(frequency, start);
-  oscillator.frequency.exponentialRampToValueAtTime(frequency * 0.55, start + duration);
-  envelope.gain.setValueAtTime(0.0001, start);
-  envelope.gain.linearRampToValueAtTime(isReturn ? 0.023 : isKey ? 0.019 : 0.012, start + 0.002);
-  envelope.gain.exponentialRampToValueAtTime(0.0001, start + duration);
-  oscillator.connect(envelope).connect(audio.destination);
-  oscillator.start(start);
-  oscillator.stop(start + duration);
+  oscillator.frequency.exponentialRampToValueAtTime(frequency * 0.82, start + duration);
+  playVoice(oscillator, start, duration, isKey ? 0.016 : 0.012);
+}
+
+function ringBell(delay) {
+  if (!sound || audio?.state !== "running") return;
+  const oscillator = audio.createOscillator();
+  const start = audio.currentTime + delay;
+  oscillator.type = "sine";
+  oscillator.frequency.setValueAtTime(soundProfile === "tty" ? 880 : 1047, start);
+  playVoice(oscillator, start, 0.16, 0.015);
 }
 
 function animateOutput(result) {
@@ -182,26 +220,37 @@ function animateOutput(result) {
   const walker = document.createTreeWalker(result, NodeFilter.SHOW_TEXT);
   const segments = [];
   for (let node = walker.nextNode(); node; node = walker.nextNode()) {
-    if (node.length) segments.push({ node, text: node.data });
+    if (node.length) segments.push({ node, text: node.data, line: node.parentElement.closest("p, li, pre, h1, h2, h3") });
   }
   const characterCount = segments.reduce((count, segment) => count + segment.text.length, 0);
   if (!characterCount || (reducedMotion.matches && !sound)) return;
 
   // Play the output in DOM order while preserving formatted Markdown and links.
-  result.setAttribute("inert", "");
-  result.setAttribute("aria-hidden", "true");
   const reveal = !reducedMotion.matches;
-  if (reveal) for (const { node } of segments) node.data = "";
+  if (reveal) {
+    result.setAttribute("inert", "");
+    result.setAttribute("aria-hidden", "true");
+    for (const { node } of segments) node.data = "";
+  }
   let segmentIndex = 0;
   let offset = 0;
+  let columns = 0;
   const timer = setInterval(() => {
     for (let beat = 0; beat < 2 && segmentIndex < segments.length; beat++) {
-      const { node, text } = segments[segmentIndex];
+      const { node, text, line } = segments[segmentIndex];
       const character = String.fromCodePoint(text.codePointAt(offset));
       offset += character.length;
       if (reveal) node.data = text.slice(0, offset);
-      clickSound(character, "output", beat * 0.012);
-      if (offset === text.length) {
+      const delay = beat * 0.012;
+      if (character !== "\n") columns++;
+      clickSound(character, "output", delay);
+      const endOfSegment = offset === text.length;
+      const nextSegment = segments[segmentIndex + 1];
+      if (character === "\n" || (endOfSegment && (!nextSegment || nextSegment.line !== line))) {
+        if (columns >= bellColumn) ringBell(delay + 0.02);
+        columns = 0;
+      }
+      if (endOfSegment) {
         segmentIndex++;
         offset = 0;
       }
@@ -268,9 +317,13 @@ function run(raw) {
       break;
     case "sound":
       if (toggles.includes(arg)) sound = arg === "on";
-      unlockAudio();
-      clickSound("s", "key");
-      print(arg && !toggles.includes(arg) ? "sound [on|off]" : "sound: " + (sound ? "on" : "off"));
+      if (soundProfiles.includes(arg)) {
+        soundProfile = arg;
+        sound = true;
+      }
+      if (arg) unlockAudio();
+      print(arg && ![...toggles, ...soundProfiles].includes(arg) ?
+        "sound [on|off|tty|crt]" : "sound: " + (sound ? "on" : "off") + " · " + soundProfile.toUpperCase());
       break;
     default: print(command + ": команду не знайдено. Введи help.");
   }
@@ -291,7 +344,8 @@ function candidates() {
   const [command, part = "", extra] = value.split(/\s+/);
   if (extra !== undefined) return [];
   if (command === "theme") return themes.filter(item => item.startsWith(part));
-  if (command === "crt" || command === "sound") return toggles.filter(item => item.startsWith(part));
+  if (command === "crt") return toggles.filter(item => item.startsWith(part));
+  if (command === "sound") return [...toggles, ...soundProfiles].filter(item => item.startsWith(part));
   if (!["cd", "ls", "cat"].includes(command)) return [];
   const base = part.slice(0, part.lastIndexOf("/") + 1);
   return names(resolve(base))
@@ -322,6 +376,12 @@ function focusCommand() {
   input.focus({ preventScroll: true });
   scrollToPrompt();
 }
+
+scrollback.addEventListener("click", event => {
+  if (form.hidden || event.defaultPrevented || event.target.closest("a, button, input, label")) return;
+  if (window.getSelection()?.isCollapsed === false) return;
+  focusCommand();
+});
 
 form.addEventListener("submit", event => {
   event.preventDefault();
@@ -367,36 +427,49 @@ input.addEventListener("keydown", event => {
   updateInput();
 });
 
-async function boot() {
+async function showBootLog() {
   const screen = document.querySelector("#boot");
-  const content = document.querySelector("#welcome-content");
   const lines = [
     "mercurieus shell",
     "~/projects mounted (" + files.filter(file => file.path.startsWith("projects/")).length + " files)",
     "history loaded (" + history.length + " entries)",
     "phosphor display ready",
   ];
-  screen.hidden = false;
-  content.hidden = true;
-  const instant = reducedMotion.matches;
-  for (const line of lines) {
+  const animate = !reducedMotion.matches;
+  const rows = lines.map(line => {
     const row = document.createElement("p");
     const status = document.createElement("b");
+    status.className = "boot-mark";
     status.textContent = "[ OK ]";
     row.append(status, " " + line);
-    screen.append(row);
-    if (!instant) await new Promise(resolve => setTimeout(resolve, 105));
+    row.classList.toggle("boot-pending", animate);
+    return row;
+  });
+  screen.replaceChildren(...rows);
+  screen.hidden = false;
+  consolePanel.dataset.boot = "sequence";
+  if (animate) {
+    for (const row of rows) {
+      row.classList.remove("boot-pending");
+      await new Promise(resolve => setTimeout(resolve, 105));
+    }
   }
-  content.hidden = false;
 }
 
+function waitForRenderer() {
+  if (consolePanel.dataset.crtRenderer !== "pending") return Promise.resolve();
+  return new Promise(resolve => consolePanel.addEventListener("crt-renderer-ready", resolve, { once: true }));
+}
+
+updateStatus();
 fetch(form.dataset.index).then(response => {
   if (!response.ok) throw new Error("Content unavailable");
   return response.json();
 }).then(async pages => {
   files = pages;
-  await boot();
-  for (const element of [form, themeStatus, crtStatus, soundStatus,
+  await waitForRenderer();
+  await showBootLog();
+  for (const element of [form, themeStatus, crtStatus, soundStatus, profileStatus,
     document.querySelector("#prompt-help")]) element.hidden = false;
   updateStatus();
   for (const control of document.querySelectorAll("[data-command]")) {
@@ -411,7 +484,10 @@ fetch(form.dataset.index).then(response => {
   themeStatus.addEventListener("click", () => run("theme " + themes[(themes.indexOf(theme) + 1) % themes.length]));
   crtStatus.addEventListener("click", () => run("crt " + (crt ? "off" : "on")));
   soundStatus.addEventListener("click", () => run("sound " + (sound ? "off" : "on")));
+  profileStatus.addEventListener("click", () => run("sound " + (soundProfile === "crt" ? "tty" : "crt")));
   if (matchMedia("(pointer: fine)").matches) focusCommand();
+}).finally(() => {
+  delete consolePanel.dataset.boot;
 }).catch(() => {
   // Welcome links remain available as ordinary Hugo pages.
 });

@@ -1,5 +1,6 @@
 {{ define "main" }}
 <div class="console" id="console" aria-label="Термінал mercurieus">
+  <script>document.currentScript.parentElement.dataset.boot = "loading";</script>
   <header class="status">
     <h1 class="session-name">mercurieus@portfolio</h1>
     <span class="status-path">pwd <b id="status-path">~</b></span>
@@ -7,10 +8,12 @@
       <button type="button" id="theme-status" hidden aria-label="Змінити тему">theme <b>amber</b></button>
       <button type="button" id="crt-status" hidden aria-pressed="true">crt <b>on</b></button>
       <button type="button" id="sound-status" hidden aria-pressed="false">sound <b>off</b></button>
+      <button type="button" id="sound-profile" hidden aria-label="Перемкнути звуковий профіль">voice <b>CRT</b></button>
       <a href="https://github.com/mercurieus">GitHub ↗</a>
     </div>
   </header>
 
+  <div class="boot-cover" role="status"><b class="boot-mark">[ .. ]</b> Ініціалізація термінала…</div>
   <div class="console-scroll" id="console-scroll">
     <div id="welcome">
       <div class="boot" id="boot" aria-hidden="true" hidden></div>
@@ -37,6 +40,15 @@
 
   <footer id="prompt-help" class="console-footer" hidden>Tab / → доповнення <span>↑ ↓ історія</span> <span>Ctrl+L очистити</span></footer>
   <div class="crt" aria-hidden="true"></div>
+  <svg class="crt-definitions" width="0" height="0" aria-hidden="true">
+    <filter id="crt-warp" x="0" y="0" width="100%" height="100%" color-interpolation-filters="sRGB">
+      <feGaussianBlur in="SourceGraphic" stdDeviation=".32" edgeMode="duplicate" result="smoothed"/>
+      <feImage href="{{ "crt-displacement.png" | relURL }}" x="0" y="0" width="100%" height="100%" preserveAspectRatio="none" result="curve"/>
+      <feDisplacementMap id="crt-displacement" in="smoothed" in2="curve" scale="12" xChannelSelector="R" yChannelSelector="G" result="warped"/>
+      <feConvolveMatrix in="warped" order="3" kernelMatrix=".025 .14 .025 .08 .46 .08 .025 .14 .025" edgeMode="duplicate"/>
+    </filter>
+  </svg>
 </div>
-<script src="{{ "terminal.js" | relURL }}" defer></script>
+<script type="module" src="{{ "crt-renderer.js" | relURL }}"></script>
+<script type="module" src="{{ "terminal.js" | relURL }}"></script>
 {{ end }}
