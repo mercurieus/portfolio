@@ -111,8 +111,11 @@ body:has(.console) { background: #080b0f; }
 #cwd { color: #92c9d3; }
 .command-line { min-width: 2ch; flex: 1; position: relative; }
 .command-display { white-space: pre; overflow: hidden; min-height: 2.75rem; padding-block: .6rem; }
-#block-cursor { display: inline-block; width: 1ch; height: 1.08em; background: currentColor; margin-right: -1ch; vertical-align: -.18em; box-shadow: 0 0 .48em color-mix(in srgb, currentColor 45%, transparent); }
-.shell:focus-within #block-cursor { animation: blink 1.06s steps(1) infinite; }
+#block-cursor { display: inline-block; width: 1ch; height: 1.08em; background: currentColor; margin-right: -1ch; vertical-align: -.18em; }
+.console[data-crt="on"] #block-cursor { box-shadow: 0 0 .48em color-mix(in srgb, currentColor 45%, transparent); }
+.console[data-crt="on"] .shell:focus-within #block-cursor { animation: blink 1.06s steps(1) infinite; }
+.console[data-crt="off"] #block-cursor { visibility: hidden; }
+.console[data-crt="off"] .shell input { caret-color: var(--accent); }
 #ghost { color: #8792a0; }
 #typed-after + #ghost:not(:empty) { padding-left: 1ch; }
 .shell input { position: absolute; inset: 0; width: 100%; padding: 0; border: 0; background: transparent; font: inherit; color: transparent; caret-color: transparent; }
@@ -176,5 +179,5 @@ body:has(.console) { background: #080b0f; }
   .command-line { font-size: 16px; }
 }
 @media (prefers-reduced-motion: reduce) {
-  .shell:focus-within #block-cursor { animation: none; }
+  .console[data-crt="on"] .shell:focus-within #block-cursor { animation: none; }
 }
