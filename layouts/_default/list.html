@@ -1,7 +1,10 @@
-{{ define "main" }}
-<header class="top"><a class="wordmark" href="{{ site.Home.RelPermalink }}">‹ mercurieus</a></header>
-<section class="window screen document">
-  <h1>{{ .Title }}</h1>
-  <ul>{{ range .RegularPages.ByWeight }}<li><a href="{{ .RelPermalink }}">{{ .Title }}</a></li>{{ end }}</ul>
+{{ define "document" }}
+<section aria-labelledby="listing-title">
+  <h1 class="echo" id="listing-title">mercurieus@portfolio:~$ ls {{ .Section }}/</h1>
+  <ul class="listing">
+    {{ range .RegularPages.ByLastmod.Reverse }}
+      <li><a href="{{ .RelPermalink }}">{{ .File.ContentBaseName }}.md</a> · {{ .Title }}</li>
+    {{ end }}
+  </ul>
 </section>
 {{ end }}

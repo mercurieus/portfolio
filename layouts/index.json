@@ -1,5 +1,5 @@
 {{- $pages := slice -}}
-{{- range site.RegularPages.ByWeight -}}
+{{- range site.RegularPages.ByLastmod.Reverse -}}
   {{- $path := printf "%s/%s.md" .Section .File.ContentBaseName -}}
   {{- if not .Section -}}{{- $path = printf "%s.md" .File.ContentBaseName -}}{{- end -}}
   {{- $pages = $pages | append (dict "path" $path "title" .Title "html" .Content "url" .RelPermalink) -}}

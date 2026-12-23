@@ -11,7 +11,20 @@
 </head>
 <body>
   <main class="site">
-    {{ block "main" . }}{{ end }}
+    {{ block "main" . }}
+    <div class="console reading-console">
+      <header class="status">
+        <a class="session-name" href="{{ site.Home.RelPermalink }}" aria-label="До термінала mercurieus">mercurieus@portfolio</a>
+        {{ with site.GetPage "/projects" }}
+          <a href="{{ .RelPermalink }}">ls projects/</a>
+        {{ end }}
+        <div class="status-settings"><a href="https://github.com/mercurieus">GitHub ↗</a></div>
+      </header>
+      <div class="console-scroll transcript">
+        {{ block "document" . }}{{ end }}
+      </div>
+    </div>
+    {{ end }}
   </main>
 </body>
 </html>

@@ -42,7 +42,7 @@ h2 { margin-bottom: .65rem; font-size: 1.25rem; }
   .bar { padding-inline: .8rem; }
 }
 
-/* Full-window shell, independent of the reading layout used by Hugo pages. */
+/* Full-window terminal and document pages. */
 body:has(.console) { background: #080b0f; }
 .site:has(.console) { width: 100%; margin: 0; padding: 0; }
 .console {
@@ -128,6 +128,11 @@ body:has(.console) { background: #080b0f; }
 .transcript .rendered { max-width: 80ch; }
 .transcript .rendered p + p { margin-top: .35rem; }
 .transcript .listing { display: grid; gap: .15rem; margin: .15rem 0; padding: 0; list-style: none; }
+.reading-console .session-name { text-decoration: none; }
+.reading-console .echo { font: inherit; letter-spacing: normal; margin: 0 0 .65rem; overflow-wrap: anywhere; }
+.reading-console .rendered { overflow-wrap: anywhere; }
+.reading-console .rendered h1 { font-size: 1.45em; letter-spacing: normal; }
+.reading-console .rendered p { margin: 0 0 .75em; }
 .console-footer { grid-area: 3 / 1; border-top: 1px solid var(--line); flex-wrap: wrap; gap: .1rem 1.2rem; }
 .console [hidden] { display: none; }
 .crt {

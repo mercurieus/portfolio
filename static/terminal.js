@@ -34,22 +34,37 @@ const commands = {
 };
 const commandNames = Object.keys(commands).map(name => name.split(" ")[0]);
 const reducedMotion = matchMedia("(prefers-reduced-motion: reduce)");
-const storageKey = "mercurieus.shell.history";
-let history = [];
-try {
-  const saved = JSON.parse(localStorage.getItem(storageKey));
-  if (Array.isArray(saved)) history = saved.filter(item => typeof item === "string").slice(-100);
-} catch {
-  // The terminal also works when browser storage is unavailable.
+const historyKey = "mercurieus.shell.history";
+const preferencesKey = "mercurieus.shell.preferences";
+
+function readStored(key) {
+  try {
+    return JSON.parse(localStorage.getItem(key));
+  } catch {
+    return null;
+  }
 }
+
+function writeStored(key, value) {
+  try {
+    localStorage.setItem(key, JSON.stringify(value));
+  } catch {
+    // The terminal keeps working with session-only settings.
+  }
+}
+
+const savedHistory = readStored(historyKey);
+const history = Array.isArray(savedHistory) ?
+  savedHistory.filter(item => typeof item === "string").slice(-100) : [];
+const savedPreferences = readStored(preferencesKey);
 let historyIndex = history.length;
 let draft = "";
 let cwd = [];
 let files = [];
-let theme = "amber";
-let crt = !reducedMotion.matches;
-let sound = false;
-let soundProfile = "crt";
+let theme = themes.includes(savedPreferences?.theme) ? savedPreferences.theme : "amber";
+let crt = typeof savedPreferences?.crt === "boolean" ? savedPreferences.crt : !reducedMotion.matches;
+let sound = savedPreferences?.sound === true;
+let soundProfile = soundProfiles.includes(savedPreferences?.soundProfile) ? savedPreferences.soundProfile : "crt";
 let ttyNoise;
 let audio;
 let finishOutput;
@@ -139,6 +154,10 @@ function list(path) {
   }
   animateOutput(listing);
   scrollToPrompt();
+}
+
+function savePreferences() {
+  writeStored(preferencesKey, { theme, crt, sound, soundProfile });
 }
 
 function updateStatus() {
@@ -280,11 +299,7 @@ function run(raw) {
   if (!line) return;
   if (history.at(-1) !== line) history.push(line);
   if (history.length > 100) history.shift();
-  try {
-    localStorage.setItem(storageKey, JSON.stringify(history));
-  } catch {
-    // History remains available for this session.
-  }
+  writeStored(historyKey, history);
   historyIndex = history.length;
   draft = "";
   echo(line);
@@ -308,25 +323,34 @@ function run(raw) {
     case "history": print(history.map((item, index) => (index + 1) + "  " + item).join("\n")); break;
     case "clear": clear(); break;
     case "theme":
-      if (themes.includes(arg)) theme = arg;
+      if (themes.includes(arg)) {
+        theme = arg;
+        savePreferences();
+      }
       print(arg && !themes.includes(arg) ? "theme: " + themes.join(", ") : "theme: " + theme);
       break;
     case "crt":
-      if (toggles.includes(arg)) crt = arg === "on";
+      if (toggles.includes(arg)) {
+        crt = arg === "on";
+        savePreferences();
+      }
       print(arg && !toggles.includes(arg) ? "crt [on|off]" : "crt: " + (crt ? "on" : "off"));
       break;
     case "sound":
-      if (toggles.includes(arg)) sound = arg === "on";
-      if (soundProfiles.includes(arg)) {
+      if (toggles.includes(arg)) {
+        sound = arg === "on";
+        savePreferences();
+      } else if (soundProfiles.includes(arg)) {
         soundProfile = arg;
         sound = true;
+        savePreferences();
       }
-      if (arg) unlockAudio();
       print(arg && ![...toggles, ...soundProfiles].includes(arg) ?
         "sound [on|off|tty|crt]" : "sound: " + (sound ? "on" : "off") + " · " + soundProfile.toUpperCase());
       break;
     default: print(command + ": команду не знайдено. Введи help.");
   }
+  unlockAudio();
   updateStatus();
   scrollToPrompt();
 }

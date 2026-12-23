@@ -1,9 +1,7 @@
-{{ define "main" }}
-<header class="top"><a class="wordmark" href="{{ site.Home.RelPermalink }}">‹ mercurieus</a><a href="https://github.com/mercurieus">GitHub ↗</a></header>
-<article class="window">
-  <header class="bar"><span class="lights" aria-hidden="true"><i></i><i></i><i></i></span><span>mercurieus@portfolio</span><span class="bar-end">UTF-8</span></header>
-  <div class="screen document">
-    <p class="prompt-line"><span>~</span> $ cat {{ if .Section }}{{ .Section }}/{{ end }}{{ .File.ContentBaseName }}.md</p>
+{{ define "document" }}
+<article>
+  <p class="echo">mercurieus@portfolio:~$ cat {{ with .Section }}{{ . }}/{{ end }}{{ .File.ContentBaseName }}.md</p>
+  <div class="rendered">
     <h1>{{ .Title }}</h1>
     {{ .Content }}
   </div>

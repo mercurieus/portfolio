@@ -1,6 +1,7 @@
 baseURL = 'http://localhost:1313/'
 languageCode = 'uk'
 title = 'mercurieus'
+enableGitInfo = true
 
 [outputs]
 home = ['HTML', 'JSON']
