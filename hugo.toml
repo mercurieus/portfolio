@@ -4,3 +4,5 @@ title = 'mercurieus'
 
 [outputs]
 home = ['HTML', 'JSON']
+
+[taxonomies]

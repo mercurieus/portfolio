@@ -1,5 +1,6 @@
 +++
 title = "Magento 2 Pick-up Points"
+description = "Модуль Magento 2 для налаштування пунктів видачі з адресами й координатами та прив’язки до способів доставки."
 weight = 3
 summary = "Модуль Magento 2 для керування пунктами видачі."
 stack = "PHP · Magento 2"

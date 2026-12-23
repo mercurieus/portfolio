@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1">
   <meta name="theme-color" content="#17140e">
-  <meta name="description" content="{{ with .Summary }}{{ . | plainify }}{{ else }}Особисте портфоліо mercurieus{{ end }}">
+  <meta name="description" content="{{ with .Description }}{{ . }}{{ else }}{{ with .Summary }}{{ . | plainify }}{{ else }}Особисте портфоліо mercurieus{{ end }}{{ end }}">
   <title>{{ if .IsHome }}{{ site.Title }} — Developer Portfolio{{ else }}{{ .Title }} · {{ site.Title }}{{ end }}</title>
   <link rel="icon" href="{{ "favicon.svg" | relURL }}" type="image/svg+xml">
   <link rel="stylesheet" href="{{ "terminal.css" | relURL }}">

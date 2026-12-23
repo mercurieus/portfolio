@@ -1,5 +1,6 @@
 +++
 title = "Svitlo Radar"
+description = "Svitlo Radar показує графіки відключень електроенергії в Чернівецькій області на сьогодні й завтра для вибраної черги."
 weight = 1
 summary = "Графіки відключень світла для Чернівецької області."
 stack = "Web · Cloudflare Pages"
