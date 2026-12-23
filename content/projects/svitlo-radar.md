@@ -8,4 +8,6 @@ stack = "Web · Cloudflare Pages"
 
 Вебсторінка показує графік відключень для вибраної черги на сьогодні й завтра.
 
-[Відкрити Svitlo Radar](https://svitlo-radar.pages.dev/)
+Сайт отримує графіки з API на Cloudflare Workers. Worker регулярно оновлює дані й віддає їх із кешу.
+
+[Відкрити Svitlo Radar](https://svitlo-radar.pages.dev/) · [Код Worker](https://github.com/mercurieus/svitlo-radar-worker)
