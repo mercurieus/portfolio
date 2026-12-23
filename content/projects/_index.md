@@ -1,4 +1,4 @@
 +++
 title = "Проєкти"
-description = "Проєкти mercurieus: Svitlo Radar для Чернівецької області, українська локалізація 70mai D08 і модуль пунктів видачі для Magento 2."
+description = "Проєкти mercurieus: Svitlo Radar, дашборд і годинник для ESP32-S3, модулі Magento 2 та українська локалізація 70mai D08."
 +++
