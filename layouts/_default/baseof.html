@@ -6,6 +6,7 @@
   <meta name="theme-color" content="#17140e">
   <meta name="description" content="{{ with .Summary }}{{ . | plainify }}{{ else }}Особисте портфоліо mercurieus{{ end }}">
   <title>{{ if not .IsHome }}{{ .Title }} · {{ end }}{{ site.Title }}</title>
+  <link rel="icon" href="{{ "favicon.svg" | relURL }}" type="image/svg+xml">
   <link rel="stylesheet" href="{{ "terminal.css" | relURL }}">
 </head>
 <body>

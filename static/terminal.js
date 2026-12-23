@@ -377,6 +377,10 @@ function focusCommand() {
   scrollToPrompt();
 }
 
+consolePanel.querySelector(".status").addEventListener("click", event => {
+  if (event.detail && !form.hidden) focusCommand();
+});
+
 scrollback.addEventListener("click", event => {
   if (form.hidden || event.defaultPrevented || event.target.closest("a, button, input, label")) return;
   if (window.getSelection()?.isCollapsed === false) return;
