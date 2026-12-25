@@ -133,6 +133,21 @@ body:has(.console) { background: #080b0f; }
 .reading-console .rendered { overflow-wrap: anywhere; }
 .reading-console .rendered h1 { font-size: 1.45em; letter-spacing: normal; }
 .reading-console .rendered p { margin: 0 0 .75em; }
+:root[data-theme] .reading-console { --accent: #ffb86c; }
+:root[data-theme="green"] .reading-console { --accent: #aade91; }
+:root[data-theme="cyan"] .reading-console { --accent: #90e1e8; }
+:root[data-reading-crt="on"] .reading-console .console-scroll {
+  background: radial-gradient(ellipse at 50% 44%, #10191c, #080b0f 84%);
+}
+:root[data-reading-crt="on"] .reading-console::after {
+  content: "";
+  position: absolute;
+  inset: 2rem 0 0;
+  pointer-events: none;
+  background:
+    radial-gradient(ellipse farthest-corner at center, transparent 36%, #0002 87%, #0006 100%),
+    repeating-linear-gradient(transparent 0 3px, #0001 3px 4px);
+}
 .console-footer { grid-area: 3 / 1; border-top: 1px solid var(--line); flex-wrap: wrap; gap: .1rem 1.2rem; }
 .console [hidden] { display: none; }
 .crt {

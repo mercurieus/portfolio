@@ -4,6 +4,18 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1">
   <meta name="theme-color" content="#17140e">
+  <script>
+    try {
+      const preferences = JSON.parse(localStorage.getItem("mercurieus.shell.preferences"));
+      if (["amber", "green", "cyan"].includes(preferences?.theme)) {
+        document.documentElement.dataset.theme = preferences.theme;
+      }
+      if (!{{ .IsHome }}) {
+        const crt = typeof preferences?.crt === "boolean" ? preferences.crt : !matchMedia("(prefers-reduced-motion: reduce)").matches;
+        document.documentElement.dataset.readingCrt = crt ? "on" : "off";
+      }
+    } catch {}
+  </script>
   <meta name="description" content="{{ with .Description }}{{ . }}{{ else }}{{ with .Summary }}{{ . | plainify }}{{ else }}Особисте портфоліо mercurieus{{ end }}{{ end }}">
   <title>{{ if .IsHome }}{{ site.Title }} — Developer Portfolio{{ else }}{{ .Title }} · {{ site.Title }}{{ end }}</title>
   <link rel="icon" href="{{ "favicon.svg" | relURL }}" type="image/svg+xml">
